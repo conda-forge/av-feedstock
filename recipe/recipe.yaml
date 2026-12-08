@@ -97,6 +97,8 @@ tests:
         # These download FATE samples at test time and flake on CI DNS failures
         # (URLError: Name or service not known) - hmaarrfk 2026/10 
         - 'tests_to_skip += " or test_video_plane_dlpack_export_keeps_frame_alive_after_gc or test_subtitle_muxing"'
+        # https://github.com/PyAV-Org/PyAV/issues/2528
+        - 'tests_to_skip += " or test_codec_delay"'
         - 'sys.exit(pytest.main(["tests", "-k", f"not ({tests_to_skip})"]))'
 
 about:
