@@ -17,7 +17,6 @@ PyAV is a Pythonic binding for FFmpeg or Libav. We aim to provide all of
 the power and control of the underlying library, but manage the gritty
 details as much as possible.
 
-
 Current build status
 ====================
 

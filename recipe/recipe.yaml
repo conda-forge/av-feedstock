@@ -1,0 +1,120 @@
+schema_version: 1
+
+context:
+  version: "19.0.2"
+
+package:
+  name: av
+  version: ${{ version }}
+
+source:
+  url: https://files.pythonhosted.org/packages/source/a/av/av-${{ version }}.tar.gz
+  sha256: bebbc52598886480f4d861c575dc2b020785d6c04e1308680ddcc545e1b94c66
+  patches:
+    - patches/0001-Convert-h264-tests-to-openh264-for-lgpl-build.patch
+    - patches/0002-Disable-cp111-abi.patch
+    - patches/0003-Run-doctests-via-debug-for-python-3.15.patch
+
+build:
+  number: 2
+  # https://github.com/PyAV-Org/PyAV/blob/main/pyproject.toml#L13
+  skip: match(python, "<3.12")
+  script:
+    - ${{ PYTHON }} -m pip install . -vv
+
+requirements:
+  build:
+    - if: build_platform != target_platform
+      then:
+        - python
+        - cross-python_${{ target_platform }}
+        - cython >=3.3.0,<4
+        - numpy
+    - ${{ compiler('c') }}
+    - ${{ stdlib('c') }}
+    - if: not win
+      then: pkgconf
+  host:
+    - python
+    - pip
+    - setuptools >=78.0
+    - cython >=3.3.0,<4
+    - numpy
+    - ffmpeg ${{ ffmpeg }}.* lgpl*
+  run:
+    - python
+    - pillow
+    - numpy >=1.22
+
+tests:
+  - python:
+      imports:
+        - av
+        - av.audio
+        - av.audio.fifo
+      pip_check: true
+  - files:
+      source:
+        - tests
+    requirements:
+      run:
+        # The compiled pyav should be compatibile with both the GPL version of
+        # ffpmpeg and the lgpl version of ffmpeg
+        - if: match(python, "==3.12")
+          then: ffmpeg * gpl*
+        - if: match(python, "==3.13")
+          then: ffmpeg * lgpl*
+        - pytest
+    script:
+      interpreter: python
+      content:
+        - 'import av, sys, pytest'
+        # With the GPL version, x264 and x265 should be available
+        - if: match(python, "==3.12")
+          then:
+            - 'assert "libx264" in av.codecs_available'
+            - 'assert "libx265" in av.codecs_available'
+        # But they won't be available if the user chooses the lgpl version
+        - if: match(python, "==3.13")
+          then:
+            - 'assert "libx264" not in av.codecs_available'
+            - 'assert "libx265" not in av.codecs_available'
+        # openh264 should always be available from conda-forge
+        - 'assert "libopenh264" in av.codecs_available'
+        # Follow their test commands from
+        # https://github.com/PyAV-Org/PyAV/blob/main/.github/workflows/tests.yml#L72
+        - 'tests_to_skip = "_not_a_real_test"'
+        # hmaarrfk - 2024/09
+        # Seems like this test fails with ppc64le when using emulation (not tested natively)
+        - if: ppc64le
+          then: 'tests_to_skip += " or test_generator_graph or test_reformat_pixel_format_align"'
+        # Seems like this test fails with aarch... but only with the gpl variant... i can't
+        # figure it out .... hmaarrffk 2025/03
+        - if: aarch64
+          then: 'tests_to_skip += " or test_generator_graph"'
+        # These download FATE samples at test time and flake on CI DNS failures
+        # (URLError: Name or service not known) - hmaarrfk 2026/10 
+        - 'tests_to_skip += " or test_video_plane_dlpack_export_keeps_frame_alive_after_gc or test_subtitle_muxing"'
+        # https://github.com/PyAV-Org/PyAV/issues/2528
+        - 'tests_to_skip += " or test_codec_delay"'
+        - 'sys.exit(pytest.main(["tests", "-k", f"not ({tests_to_skip})"]))'
+
+about:
+  license: BSD-3-Clause
+  license_file: LICENSE.txt
+  summary: Pythonic bindings for FFmpeg.
+  description: |
+    PyAV is a Pythonic binding for FFmpeg or Libav. We aim to provide all of
+    the power and control of the underlying library, but manage the gritty
+    details as much as possible.
+  homepage: https://github.com/PyAV-Org/PyAV/
+  repository: https://github.com/PyAV-Org/PyAV/
+  documentation: https://pyav.org/docs/develop/
+
+extra:
+  recipe-maintainers:
+    - danielballan
+    - mikeboers
+    - sdvillal
+    - h-vetinari
+    - hmaarrfk
