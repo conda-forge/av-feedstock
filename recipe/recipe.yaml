@@ -45,8 +45,6 @@ requirements:
     - python
     - pillow
     - numpy >=1.22
-  run_exports:
-    - ${{ pin_subpackage('av') }}
 
 tests:
   - python:
@@ -54,7 +52,7 @@ tests:
         - av
         - av.audio
         - av.audio.fifo
-      pip_check: false
+      pip_check: true
   - files:
       source:
         - tests
