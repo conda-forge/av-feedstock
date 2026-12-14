@@ -1,7 +1,7 @@
 schema_version: 1
 
 context:
-  version: "19.0.2"
+  version: "19.1.0"
 
 package:
   name: av
@@ -9,14 +9,13 @@ package:
 
 source:
   url: https://files.pythonhosted.org/packages/source/a/av/av-${{ version }}.tar.gz
-  sha256: bebbc52598886480f4d861c575dc2b020785d6c04e1308680ddcc545e1b94c66
+  sha256: ad3b5d28670c1fe1ea8d4754f723ed9a05748fc882ff1af41455c9c76e6262b8
   patches:
     - patches/0001-Convert-h264-tests-to-openh264-for-lgpl-build.patch
     - patches/0002-Disable-cp111-abi.patch
-    - patches/0003-Run-doctests-via-debug-for-python-3.15.patch
 
 build:
-  number: 2
+  number: 0
   # https://github.com/PyAV-Org/PyAV/blob/main/pyproject.toml#L13
   skip: match(python, "<3.12")
   script:
@@ -68,7 +67,8 @@ tests:
     script:
       interpreter: python
       content:
-        - 'import av, sys, pytest'
+        - 'import av, os, sys, pytest'
+        - 'os.environ["HWACCEL_DEVICE_TYPE"] = ""'
         # With the GPL version, x264 and x265 should be available
         - if: match(python, "==3.12")
           then:
@@ -87,7 +87,7 @@ tests:
         # hmaarrfk - 2024/09
         # Seems like this test fails with ppc64le when using emulation (not tested natively)
         - if: ppc64le
-          then: 'tests_to_skip += " or test_generator_graph or test_reformat_pixel_format_align"'
+          then: 'tests_to_skip += " or test_generator_graph or test_reformat_pixel_format_align or (test_solid and (yuv420p or nv12))"'
         # Seems like this test fails with aarch... but only with the gpl variant... i can't
         # figure it out .... hmaarrffk 2025/03
         - if: aarch64
