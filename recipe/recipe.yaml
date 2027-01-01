@@ -1,7 +1,7 @@
 schema_version: 1
 
 context:
-  version: "19.1.0"
+  version: "19.2.0"
 
 package:
   name: av
@@ -9,10 +9,10 @@ package:
 
 source:
   url: https://files.pythonhosted.org/packages/source/a/av/av-${{ version }}.tar.gz
-  sha256: ad3b5d28670c1fe1ea8d4754f723ed9a05748fc882ff1af41455c9c76e6262b8
+  sha256: 09f147ccf281f3e71d111fbe045cee02b023d6a6bd8447b167c126cbe0fe0d6f
   patches:
     - patches/0001-Convert-h264-tests-to-openh264-for-lgpl-build.patch
-    - patches/0002-Disable-cp111-abi.patch
+    - patches/0002-Limit-target-clones-to-x86_64.patch
 
 build:
   number: 0

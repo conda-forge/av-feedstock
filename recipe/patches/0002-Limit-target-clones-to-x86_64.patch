@@ -1,0 +1,65 @@
+From: Mark Harfouche <mark.harfouche@gmail.com>
+Subject: [PATCH] Limit target_clones to x86_64
+
+The nimext-generated video frame C used target_clones("default","ssse3","avx2")
+whenever glibc is present and the arch is not aarch64, i386, arm or riscv.
+ppc64le glibc passes that guard, and its compiler rejects the x86-only ssse3
+target, so linux_ppc64le failed to compile. Require __x86_64__ in the guard.
+---
+ generated/av/video/frame.c | 12 ++++++------
+ 1 file changed, 6 insertions(+), 6 deletions(-)
+
+--- a/generated/av/video/frame.c
++++ b/generated/av/video/frame.c
+@@ -5804,21 +5804,21 @@
+ static void __ntc_f_av_2Evideo_2Eframe_swapFrame(struct AVFrame *v_frame, int v_itemsize);
+ static void __ntc_f_av_2Evideo_2Eframe_swapRow(uint8_t *v_p, size_t v_n, int v_itemsize);
+ static int __ntc_f_av_2Evideo_2Eframe_xdestroy_3(PyObject *v_self);
+-#if ((!defined(_WIN32) && !defined(__APPLE__)) && (!(defined(__aarch64__) || defined(_M_ARM64)) && !(defined(__i386__) || defined(_M_IX86)) && !(defined(__arm__) || defined(_M_ARM)) && !(defined(__riscv) && __riscv_xlen == 64)))
++#if ((!defined(_WIN32) && !defined(__APPLE__)) && defined(__x86_64__) && (!(defined(__aarch64__) || defined(_M_ARM64)) && !(defined(__i386__) || defined(_M_IX86)) && !(defined(__arm__) || defined(_M_ARM)) && !(defined(__riscv) && __riscv_xlen == 64)))
+ 
+ #ifdef __GLIBC__
+ __attribute__((target_clones("default","ssse3","avx2")))
+ #endif
+ #endif
+ static void __ntc_f_av_2Evideo_2Eframe_packedRow__u8(uint8_t *__restrict v_p, uint8_t *__restrict v_a, uint8_t *__restrict v_b, uint8_t *__restrict v_c, uint8_t *__restrict v_d, int v_n, int v_width, bool v_unpack);
+-#if ((!defined(_WIN32) && !defined(__APPLE__)) && (!(defined(__aarch64__) || defined(_M_ARM64)) && !(defined(__i386__) || defined(_M_IX86)) && !(defined(__arm__) || defined(_M_ARM)) && !(defined(__riscv) && __riscv_xlen == 64)))
++#if ((!defined(_WIN32) && !defined(__APPLE__)) && defined(__x86_64__) && (!(defined(__aarch64__) || defined(_M_ARM64)) && !(defined(__i386__) || defined(_M_IX86)) && !(defined(__arm__) || defined(_M_ARM)) && !(defined(__riscv) && __riscv_xlen == 64)))
+ 
+ #ifdef __GLIBC__
+ __attribute__((target_clones("default","ssse3","avx2")))
+ #endif
+ #endif
+ static void __ntc_f_av_2Evideo_2Eframe_packedRow__u16(uint16_t *__restrict v_p, uint16_t *__restrict v_a, uint16_t *__restrict v_b, uint16_t *__restrict v_c, uint16_t *__restrict v_d, int v_n, int v_width, bool v_unpack);
+-#if ((!defined(_WIN32) && !defined(__APPLE__)) && (!(defined(__aarch64__) || defined(_M_ARM64)) && !(defined(__i386__) || defined(_M_IX86)) && !(defined(__arm__) || defined(_M_ARM)) && !(defined(__riscv) && __riscv_xlen == 64)))
++#if ((!defined(_WIN32) && !defined(__APPLE__)) && defined(__x86_64__) && (!(defined(__aarch64__) || defined(_M_ARM64)) && !(defined(__i386__) || defined(_M_IX86)) && !(defined(__arm__) || defined(_M_ARM)) && !(defined(__riscv) && __riscv_xlen == 64)))
+ 
+ #ifdef __GLIBC__
+ __attribute__((target_clones("default","ssse3","avx2")))
+@@ -15212,7 +15212,7 @@
+   __ntc_Lend:;
+   return __ntc_st;
+ }
+-#if ((!defined(_WIN32) && !defined(__APPLE__)) && (!(defined(__aarch64__) || defined(_M_ARM64)) && !(defined(__i386__) || defined(_M_IX86)) && !(defined(__arm__) || defined(_M_ARM)) && !(defined(__riscv) && __riscv_xlen == 64)))
++#if ((!defined(_WIN32) && !defined(__APPLE__)) && defined(__x86_64__) && (!(defined(__aarch64__) || defined(_M_ARM64)) && !(defined(__i386__) || defined(_M_IX86)) && !(defined(__arm__) || defined(_M_ARM)) && !(defined(__riscv) && __riscv_xlen == 64)))
+ 
+ #ifdef __GLIBC__
+ __attribute__((target_clones("default","ssse3","avx2")))
+@@ -15257,7 +15257,7 @@
+     }
+   }
+ }
+-#if ((!defined(_WIN32) && !defined(__APPLE__)) && (!(defined(__aarch64__) || defined(_M_ARM64)) && !(defined(__i386__) || defined(_M_IX86)) && !(defined(__arm__) || defined(_M_ARM)) && !(defined(__riscv) && __riscv_xlen == 64)))
++#if ((!defined(_WIN32) && !defined(__APPLE__)) && defined(__x86_64__) && (!(defined(__aarch64__) || defined(_M_ARM64)) && !(defined(__i386__) || defined(_M_IX86)) && !(defined(__arm__) || defined(_M_ARM)) && !(defined(__riscv) && __riscv_xlen == 64)))
+ 
+ #ifdef __GLIBC__
+ __attribute__((target_clones("default","ssse3","avx2")))
+@@ -15302,7 +15302,7 @@
+     }
+   }
+ }
+-#if ((!defined(_WIN32) && !defined(__APPLE__)) && (!(defined(__aarch64__) || defined(_M_ARM64)) && !(defined(__i386__) || defined(_M_IX86)) && !(defined(__arm__) || defined(_M_ARM)) && !(defined(__riscv) && __riscv_xlen == 64)))
++#if ((!defined(_WIN32) && !defined(__APPLE__)) && defined(__x86_64__) && (!(defined(__aarch64__) || defined(_M_ARM64)) && !(defined(__i386__) || defined(_M_IX86)) && !(defined(__arm__) || defined(_M_ARM)) && !(defined(__riscv) && __riscv_xlen == 64)))
+ 
+ #ifdef __GLIBC__
+ __attribute__((target_clones("default","ssse3","avx2")))
