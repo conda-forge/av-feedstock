@@ -12,6 +12,7 @@ source:
   sha256: 09f147ccf281f3e71d111fbe045cee02b023d6a6bd8447b167c126cbe0fe0d6f
   patches:
     - patches/0001-Convert-h264-tests-to-openh264-for-lgpl-build.patch
+    - patches/0002-Limit-target-clones-to-x86_64.patch
 
 build:
   number: 0
